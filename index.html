@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FinanzasBot</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0f0d;
+  --surface: #111a15;
+  --surface2: #172012;
+  --border: #1e2e20;
+  --green: #25d366;
+  --green-dim: #1a9e4a;
+  --green-glow: rgba(37,211,102,0.12);
+  --accent: #a8ff78;
+  --text: #e8f5e9;
+  --muted: #5a7a60;
+  --red: #ff5252;
+  --orange: #ffb347;
+  --card: #0f1a11;
+  --nav-h: 64px;
+  --header-h: 56px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+}
+
+/* ── LAYOUT ── */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+/* ── HEADER ── */
+.app-header {
+  height: var(--header-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.03em;
+}
+
+.logo-icon {
+  width: 30px; height: 30px;
+  background: linear-gradient(135deg, var(--green), #1a7a3a);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem;
+}
+
+.header-month {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* ── SCREENS ── */
+.screens {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: none;
+  flex-direction: column;
+}
+
+.screen.active { display: flex; }
+
+.screen::-webkit-scrollbar { display: none; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  height: var(--nav-h);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-family: 'Sora', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: color 0.2s;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.nav-btn .icon { font-size: 1.3rem; line-height: 1; }
+.nav-btn.active { color: var(--green); }
+
+/* ── HOME SCREEN ── */
+.home-content { padding: 16px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; }
+
+/* Balance card */
+.balance-hero {
+  background: linear-gradient(135deg, #0d2215, #091510);
+  border: 1px solid rgba(37,211,102,0.2);
+  border-radius: 18px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.balance-hero::before {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(37,211,102,0.15), transparent 70%);
+  border-radius: 50%;
+}
+
+.balance-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+
+.balance-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.balance-val.neg { color: var(--red); }
+
+.balance-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* Mini stats row */
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.stat-label {
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.stat-val.green { color: var(--green); }
+.stat-val.red { color: var(--red); }
+
+/* Savings card */
+.savings-card {
+  background: linear-gradient(135deg, rgba(168,255,120,0.08), rgba(37,211,102,0.04));
+  border: 1px solid rgba(168,255,120,0.25);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.savings-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.savings-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.savings-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+}
+
+.savings-val.neg { color: var(--red); }
+
+.savings-icon { font-size: 2rem; opacity: 0.3; }
+
+.savings-status {
+  font-size: 0.73rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.savings-bar-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.savings-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--green-dim), var(--accent));
+  transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+  min-width: 2px;
+}
+
+/* Category breakdown */
+.section-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.cat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.cat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(30,46,32,0.5);
+}
+
+.cat-row:last-child { border-bottom: none; }
+
+.cat-emoji { font-size: 1rem; width: 22px; text-align: center; flex-shrink: 0; }
+.cat-name { flex: 1; font-size: 0.8rem; color: var(--muted); }
+
+.cat-bar-wrap { width: 70px; }
+.cat-track { width: 100%; height: 5px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+.cat-fill { height: 100%; border-radius: 4px; background: var(--red); transition: width 0.6s ease; }
+
+.cat-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--red);
+  width: 68px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.empty-cats {
+  text-align: center;
+  padding: 16px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Recent transactions */
+.tx-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.tx-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  animation: fadeUp 0.25s ease;
+}
+
+.tx-item:last-child { border-bottom: none; }
+
+.tx-icon-wrap {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.tx-icon-wrap.inc { background: rgba(37,211,102,0.12); }
+.tx-icon-wrap.exp { background: rgba(255,82,82,0.1); }
+
+.tx-info { flex: 1; min-width: 0; }
+
+.tx-desc {
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+.tx-right { text-align: right; flex-shrink: 0; }
+
+.tx-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.tx-amount.pos { color: var(--green); }
+.tx-amount.neg { color: var(--red); }
+
+.tx-del {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 4px;
+  margin-top: 2px;
+  display: block;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(6px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+/* ── ADD SCREEN ── */
+.add-content { padding: 16px; display: flex; flex-direction: column; gap: 14px; padding-bottom: 24px; }
+
+.type-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.type-btn {
+  padding: 14px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  font-family: 'Sora', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.type-btn.active-inc { background: rgba(37,211,102,0.12); border-color: var(--green); color: var(--green); }
+.type-btn.active-exp { background: rgba(255,82,82,0.1); border-color: var(--red); color: var(--red); }
+
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+
+.field-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+input[type=text], input[type=number], select, textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: 'Sora', sans-serif;
+  font-size: 1rem;
+  padding: 13px 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--green-dim);
+  box-shadow: 0 0 0 3px var(--green-glow);
+}
+
+select option { background: var(--bg); }
+
+.auto-hint {
+  font-size: 0.68rem;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 18px;
+}
+
+.add-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--green);
+  color: #000;
+  font-family: 'Sora', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 4px;
+}
+
+.add-btn:active {
+  transform: scale(0.97);
+  background: var(--accent);
+}
+
+/* ── CHAT SCREEN ── */
+.chat-screen {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chat-screen.active { display: flex; }
+
+.chat-wsp-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.wsp-avatar {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--green), #0d5e29);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+}
+
+.wsp-name { font-weight: 700; font-size: 0.95rem; }
+.wsp-status { font-size: 0.68rem; color: var(--green); }
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-messages::-webkit-scrollbar { display: none; }
+
+.msg { max-width: 82%; }
+.msg.user { align-self: flex-end; }
+.msg.bot { align-self: flex-start; }
+
+.msg-bubble {
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+
+.msg.user .msg-bubble {
+  background: linear-gradient(135deg, var(--green-dim), #0d6b2e);
+  border-radius: 16px 16px 4px 16px;
+  color: #fff;
+}
+
+.msg.bot .msg-bubble {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 16px 16px 16px 4px;
+}
+
+.msg-time {
+  font-size: 0.63rem;
+  color: var(--muted);
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.msg.user .msg-time { justify-content: flex-end; }
+
+.chips {
+  padding: 8px 14px;
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  flex-shrink: 0;
+}
+
+.chips::-webkit-scrollbar { display: none; }
+
+.chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 7px 13px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: 'Sora', sans-serif;
+}
+
+.chip:active { border-color: var(--green); color: var(--green); }
+
+.chat-input-bar {
+  padding: 10px 12px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.chat-input {
+  flex: 1;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 10px 16px;
+  color: var(--text);
+  font-family: 'Sora', sans-serif;
+  font-size: 0.92rem;
+  outline: none;
+  resize: none;
+  max-height: 90px;
+  line-height: 1.4;
+}
+
+.chat-input:focus { border-color: var(--green-dim); }
+
+.send-btn {
+  width: 42px; height: 42px;
+  background: var(--green);
+  color: #000;
+  border: none;
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+
+.send-btn:active { transform: scale(0.92); background: var(--accent); }
+
+/* Typing dots */
+.typing { display:flex; gap:5px; align-items:center; padding: 6px 2px; }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--muted); animation: bounce 1.2s infinite; }
+.dot:nth-child(2) { animation-delay:.2s; }
+.dot:nth-child(3) { animation-delay:.4s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+/* ── ANALYTICS SCREEN ── */
+.analytics-content { padding: 16px; display:flex; flex-direction:column; gap:14px; padding-bottom:24px; }
+
+.chart-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.chart-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+}
+
+.bar-label { width: 90px; color: var(--muted); font-size: 0.72rem; text-align: right; flex-shrink: 0; }
+
+.bar-track {
+  flex: 1;
+  height: 22px;
+  background: var(--surface2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 7px;
+  transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.bar-fill-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: rgba(0,0,0,0.75);
+  font-weight: 700;
+}
+
+/* Donut */
+.donut-wrap { display:flex; align-items:center; gap:20px; }
+.donut-legend { flex:1; display:flex; flex-direction:column; gap:7px; }
+.legend-item { display:flex; align-items:center; gap:8px; font-size:0.78rem; }
+.legend-dot { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+.legend-name { flex:1; color:var(--muted); }
+.legend-amt { font-family:'JetBrains Mono',monospace; font-size:0.73rem; }
+
+/* Tips */
+.tip-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+.tip-item:last-child { border-bottom:none; }
+.tip-icon { font-size:1.1rem; flex-shrink:0; margin-top:1px; }
+.tip-text { font-size:0.8rem; color:var(--muted); line-height:1.5; }
+.tip-text strong { color:var(--text); }
+
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="logo">
+      <div class="logo-icon">💰</div>
+      FinanzasBot
+    </div>
+    <div class="header-month" id="currentMonth"></div>
+  </div>
+
+  <!-- SCREENS CONTAINER -->
+  <div class="screens">
+
+    <!-- ① HOME -->
+    <div class="screen active" id="screen-home">
+      <div class="home-content">
+
+        <!-- Balance hero -->
+        <div class="balance-hero">
+          <div class="balance-label">Balance del mes</div>
+          <div class="balance-val" id="balanceVal">S/ 0</div>
+          <div class="balance-sub" id="balanceSub">Agrega tus movimientos para empezar</div>
+        </div>
+
+        <!-- Stats row -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">🟢 Ingresos</div>
+            <div class="stat-val green" id="incomeVal">S/ 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">🔴 Gastos</div>
+            <div class="stat-val red" id="expenseVal">S/ 0</div>
+          </div>
+        </div>
+
+        <!-- Savings -->
+        <div class="savings-card">
+          <div class="savings-top">
+            <div>
+              <div class="savings-label">🏦 Ahorro total</div>
+              <div class="savings-val" id="savingsVal">S/ 0</div>
+            </div>
+            <div class="savings-icon">💰</div>
+          </div>
+          <div class="savings-status" id="savingsStatus">Agrega ingresos y gastos para ver tu ahorro</div>
+          <div class="savings-bar-track">
+            <div class="savings-bar-fill" id="savingsBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Category breakdown -->
+        <div id="catSection" style="display:none">
+          <div class="section-title">📂 Gastos por categoría</div>
+          <div class="cat-card" id="catRows"></div>
+        </div>
+
+        <!-- Recent transactions -->
+        <div>
+          <div class="section-title">🕐 Últimos movimientos</div>
+          <div class="tx-card" id="txList">
+            <div style="text-align:center;padding:24px;color:var(--muted);font-size:0.82rem">
+              Aún sin movimientos.<br>Toca <strong>➕</strong> para agregar uno.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ② ADD -->
+    <div class="screen" id="screen-add">
+      <div class="add-content">
+        <div class="section-title" style="margin-bottom:0">Tipo de movimiento</div>
+        <div class="type-toggle">
+          <button class="type-btn active-inc" id="btnInc" onclick="setType('income')">↑ Ingreso</button>
+          <button class="type-btn" id="btnExp" onclick="setType('expense')">↓ Gasto</button>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">Descripción</div>
+          <input type="text" id="txDesc" placeholder="Ej: Almuerzo, Uber, Netflix..." oninput="onDescInput()" />
+          <div class="auto-hint" id="autoHint"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">Monto (S/)</div>
+          <input type="number" id="txAmount" placeholder="0.00" inputmode="decimal" />
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">Categoría</div>
+          <select id="txCat">
+            <option value="Salario">💼 Salario</option>
+            <option value="Freelance">💻 Freelance</option>
+            <option value="Otro">📦 Otro ingreso</option>
+          </select>
+        </div>
+
+        <button class="add-btn" onclick="addTransaction()">✓ Registrar</button>
+      </div>
+    </div>
+
+    <!-- ③ CHAT -->
+    <div class="screen chat-screen" id="screen-chat">
+      <div class="chat-wsp-header">
+        <div class="wsp-avatar">🤖</div>
+        <div>
+          <div class="wsp-name">FinanzasBot</div>
+          <div class="wsp-status">● En línea</div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">
+          <div class="msg-bubble">
+            ¡Hola! 👋 Soy <strong>FinanzasBot</strong>.<br><br>
+            Pregúntame sobre tus finanzas:<br>
+            • ¿En qué gasté más?<br>
+            • ¿Cuánto ahorré?<br>
+            • Dame consejos para ahorrar más
+          </div>
+          <div class="msg-time">ahora</div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <div class="chip" onclick="sendChip(this)">¿En qué gasté más?</div>
+        <div class="chip" onclick="sendChip(this)">¿Cuánto ahorré?</div>
+        <div class="chip" onclick="sendChip(this)">Tips para ahorrar</div>
+        <div class="chip" onclick="sendChip(this)">¿Cómo está mi balance?</div>
+        <div class="chip" onclick="sendChip(this)">¿Qué categoría recortar?</div>
+      </div>
+
+      <div class="chat-input-bar">
+        <textarea class="chat-input" id="chatInput" placeholder="Escribe tu pregunta..." rows="1"
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+
+    <!-- ④ ANALYTICS -->
+    <div class="screen" id="screen-analytics">
+      <div class="analytics-content">
+
+        <div class="chart-card">
+          <div class="chart-title">Gastos por categoría</div>
+          <div id="barChart"><div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:12px">Sin gastos aún</div></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">Distribución de gastos</div>
+          <div class="donut-wrap">
+            <svg width="110" height="110" viewBox="0 0 110 110" id="donutSvg">
+              <circle cx="55" cy="55" r="44" fill="none" stroke="#1e2e20" stroke-width="16"/>
+              <text x="55" y="55" text-anchor="middle" dominant-baseline="middle" fill="#5a7a60" font-size="9" font-family="JetBrains Mono">sin datos</text>
+            </svg>
+            <div class="donut-legend" id="donutLegend">
+              <div style="color:var(--muted);font-size:0.75rem">Agrega gastos para ver</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card" id="tipsCard">
+          <div class="chart-title">💡 Recomendaciones</div>
+          <div class="tip-item">
+            <div class="tip-icon">📊</div>
+            <div class="tip-text">Agrega movimientos para obtener <strong>consejos personalizados</strong>.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="goTo('home')">
+      <span class="icon">🏠</span>Inicio
+    </button>
+    <button class="nav-btn" id="nav-add" onclick="goTo('add')">
+      <span class="icon">➕</span>Agregar
+    </button>
+    <button class="nav-btn" id="nav-chat" onclick="goTo('chat')">
+      <span class="icon">💬</span>Chat IA
+    </button>
+    <button class="nav-btn" id="nav-analytics" onclick="goTo('analytics')">
+      <span class="icon">📈</span>Análisis
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<script>
+// ── STATE ──
+let txType = 'income';
+let transactions = JSON.parse(localStorage.getItem('fbot_tx') || '[]');
+
+const COLORS = ['#25d366','#a8ff78','#52b788','#74c69d','#40916c','#1b7a3e','#ffb347','#ff6b6b','#4ecdc4','#ffe66d'];
+const EMOJIS = { Comida:'🍔', Transporte:'🚗', Entretenimiento:'🎮', Salud:'💊', Servicios:'💡', Ropa:'👕', Salario:'💼', Freelance:'💻', Otro:'📦' };
+
+const AUTO_RULES = [
+  { cat:'Comida', k:['almuerzo','cena','desayuno','comida','pollo','pizza','burger','mcdonalds','kfc','rappi','polleria','chifa','restaurant','cafe','cafeteria','pan','mercado','super','supermercado','wong','metro','plaza vea','vivanda','tottus','listo','tambo','snack','bebida','gaseosa','cerveza','jugo','sanguche'] },
+  { cat:'Transporte', k:['taxi','uber','indriver','cabify','bus','micro','combi','tren','gasolina','combustible','peaje','estacionamiento','pasaje','moto','bicicleta','scooter','beat'] },
+  { cat:'Entretenimiento', k:['cine','netflix','spotify','youtube','steam','juego','game','play','concierto','teatro','discoteca','bar','karaoke','fiesta','amazon prime','disney','hbo','videojuego','xbox','playstation'] },
+  { cat:'Salud', k:['farmacia','medico','doctor','clinica','hospital','medicina','pastilla','consulta','botica','inkafarma','mifarma','seguro salud','laboratorio','dentista','gym','gimnasio','yoga'] },
+  { cat:'Servicios', k:['luz','agua','gas','internet','telefono','celular','movistar','claro','entel','bitel','alquiler','renta','cable','streaming','suscripcion','seguro'] },
+  { cat:'Ropa', k:['ropa','zapato','zapatilla','camisa','pantalon','polo','vestido','falda','zara','saga','ripley','topi top','tienda','moda','accesorio','bolso','cartera','reloj'] },
+  { cat:'Salario', k:['salario','sueldo','quincena','honorarios','deposito sueldo'] },
+  { cat:'Freelance', k:['freelance','proyecto','cliente','pago cliente','comision'] },
+];
+
+function autoDetect(desc) {
+  const l = desc.toLowerCase();
+  for (const r of AUTO_RULES) if (r.k.some(k => l.includes(k))) return r.cat;
+  return null;
+}
+
+// ── INIT ──
+document.getElementById('currentMonth').textContent =
+  new Date().toLocaleDateString('es-PE', {month:'long', year:'numeric'}).toUpperCase();
+
+renderAll();
+
+// ── NAVIGATION ──
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  document.getElementById('nav-' + screen).classList.add('active');
+  if (screen === 'analytics') renderAnalytics();
+}
+
+// ── TYPE TOGGLE ──
+function setType(t) {
+  txType = t;
+  document.getElementById('btnInc').className = 'type-btn' + (t === 'income' ? ' active-inc' : '');
+  document.getElementById('btnExp').className = 'type-btn' + (t === 'expense' ? ' active-exp' : '');
+  const sel = document.getElementById('txCat');
+  if (t === 'income') {
+    sel.innerHTML = `<option value="Salario">💼 Salario</option><option value="Freelance">💻 Freelance</option><option value="Otro">📦 Otro ingreso</option>`;
+  } else {
+    sel.innerHTML = `<option value="Comida">🍔 Comida</option><option value="Transporte">🚗 Transporte</option><option value="Entretenimiento">🎮 Entretenimiento</option><option value="Salud">💊 Salud</option><option value="Servicios">💡 Servicios</option><option value="Ropa">👕 Ropa</option><option value="Otro">📦 Otro</option>`;
+  }
+  document.getElementById('autoHint').textContent = '';
+  document.getElementById('txDesc').value = '';
+}
+
+function onDescInput() {
+  const desc = document.getElementById('txDesc').value;
+  if (txType === 'expense') {
+    const cat = autoDetect(desc);
+    const hint = document.getElementById('autoHint');
+    if (cat) {
+      hint.innerHTML = `✦ Categoría detectada: <strong>${EMOJIS[cat]} ${cat}</strong>`;
+      // auto-select in dropdown
+      const sel = document.getElementById('txCat');
+      for (let o of sel.options) if (o.value === cat) { sel.value = cat; break; }
+    } else {
+      hint.textContent = '';
+    }
+  }
+}
+
+// ── ADD TRANSACTION ──
+function addTransaction() {
+  const desc = document.getElementById('txDesc').value.trim();
+  const amount = parseFloat(document.getElementById('txAmount').value);
+  const cat = document.getElementById('txCat').value;
+
+  if (!desc || !amount || amount <= 0) {
+    const btn = document.querySelector('.add-btn');
+    btn.style.animation = 'none'; btn.offsetHeight;
+    btn.style.animation = 'shake 0.3s ease';
+    setTimeout(() => btn.style.animation = '', 400);
+    return;
+  }
+
+  const detected = txType === 'expense' ? autoDetect(desc) : null;
+  transactions.unshift({
+    id: Date.now(), type: txType, desc, amount,
+    cat: detected || cat, autoCat: !!detected,
+    date: new Date().toLocaleDateString('es-PE', {day:'2-digit', month:'short'})
+  });
+
+  save();
+  renderAll();
+
+  document.getElementById('txDesc').value = '';
+  document.getElementById('txAmount').value = '';
+  document.getElementById('autoHint').textContent = '';
+
+  // Go to home to see result
+  goTo('home');
+}
+
+function deleteTransaction(id) {
+  transactions = transactions.filter(t => t.id !== id);
+  save();
+  renderAll();
+}
+
+function save() { localStorage.setItem('fbot_tx', JSON.stringify(transactions)); }
+
+// ── STATS ──
+function getStats() {
+  const income = transactions.filter(t => t.type === 'income').reduce((s,t) => s+t.amount, 0);
+  const expense = transactions.filter(t => t.type === 'expense').reduce((s,t) => s+t.amount, 0);
+  const balance = income - expense;
+  const byCategory = {};
+  transactions.filter(t => t.type === 'expense').forEach(t => {
+    byCategory[t.cat] = (byCategory[t.cat] || 0) + t.amount;
+  });
+  const topCat = Object.entries(byCategory).sort((a,b) => b[1]-a[1]);
+  return { income, expense, balance, byCategory, topCat };
+}
+
+// ── RENDER ALL ──
+function renderAll() {
+  const { income, expense, balance, topCat } = getStats();
+
+  // Balance
+  const bEl = document.getElementById('balanceVal');
+  bEl.textContent = fmt(balance);
+  bEl.className = 'balance-val' + (balance < 0 ? ' neg' : '');
+  document.getElementById('balanceSub').textContent =
+    transactions.length === 0
+      ? 'Agrega tus movimientos para empezar'
+      : `${transactions.length} movimiento${transactions.length !== 1 ? 's' : ''} registrado${transactions.length !== 1 ? 's' : ''}`;
+
+  // Income / expense
+  document.getElementById('incomeVal').textContent = fmt(income);
+  document.getElementById('expenseVal').textContent = fmt(expense);
+
+  // Savings
+  const savings = balance;
+  const pct = income > 0 ? Math.max(0, Math.min(100, savings / income * 100)) : 0;
+  const savEl = document.getElementById('savingsVal');
+  savEl.textContent = fmt(savings);
+  savEl.className = 'savings-val' + (savings < 0 ? ' neg' : '');
+  document.getElementById('savingsBar').style.width = pct + '%';
+
+  let status = 'Agrega ingresos y gastos para ver tu ahorro';
+  if (income > 0) {
+    if (savings < 0) status = '🚨 Gastas más de lo que ganas';
+    else if (pct >= 20) status = `✅ ¡Ahorras el ${pct.toFixed(1)}%! Meta cumplida 🎉`;
+    else if (pct > 0) status = `⚡ Ahorrando ${pct.toFixed(1)}% — meta: 20% (faltan ${fmt(income*0.2 - savings)})`;
+    else status = '⚠️ Sin ahorro este mes aún';
+  }
+  document.getElementById('savingsStatus').textContent = status;
+
+  // Category breakdown
+  const catSection = document.getElementById('catSection');
+  if (topCat.length) {
+    catSection.style.display = 'block';
+    const maxVal = topCat[0][1];
+    document.getElementById('catRows').innerHTML = topCat.map(([cat, val]) => `
+      <div class="cat-row">
+        <div class="cat-emoji">${EMOJIS[cat]||'📦'}</div>
+        <div class="cat-name">${cat}</div>
+        <div class="cat-bar-wrap">
+          <div class="cat-track">
+            <div class="cat-fill" style="width:${(val/maxVal*100).toFixed(0)}%"></div>
+          </div>
+        </div>
+        <div class="cat-val">${fmt(val)}</div>
+      </div>`).join('');
+  } else {
+    catSection.style.display = 'none';
+  }
+
+  // Tx list
+  const txEl = document.getElementById('txList');
+  if (!transactions.length) {
+    txEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:0.82rem">Aún sin movimientos.<br>Toca <strong>➕</strong> para agregar uno.</div>`;
+  } else {
+    txEl.innerHTML = transactions.slice(0, 20).map(tx => `
+      <div class="tx-item">
+        <div class="tx-icon-wrap ${tx.type==='income'?'inc':'exp'}">${EMOJIS[tx.cat]||'📦'}</div>
+        <div class="tx-info">
+          <div class="tx-desc">${tx.desc}</div>
+          <div class="tx-meta">${tx.cat} · ${tx.date}${tx.autoCat?' · <span style="color:var(--green);font-size:0.62rem">✦ auto</span>':''}</div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amount ${tx.type==='income'?'pos':'neg'}">${tx.type==='income'?'+':'-'}${fmt(tx.amount)}</div>
+          <button class="tx-del" onclick="deleteTransaction(${tx.id})">✕</button>
+        </div>
+      </div>`).join('');
+  }
+}
+
+// ── ANALYTICS ──
+function renderAnalytics() {
+  const { byCategory, topCat, income, expense } = getStats();
+
+  // Bar chart
+  const barEl = document.getElementById('barChart');
+  if (!topCat.length) {
+    barEl.innerHTML = `<div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:12px">Sin gastos aún</div>`;
+  } else {
+    const mx = topCat[0][1];
+    barEl.innerHTML = topCat.map(([cat,val],i) => `
+      <div class="bar-row">
+        <div class="bar-label">${EMOJIS[cat]||'📦'} ${cat}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${(val/mx*100).toFixed(1)}%;background:${COLORS[i%COLORS.length]}">
+            <span class="bar-fill-val">${fmt(val)}</span>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  // Donut
+  const svg = document.getElementById('donutSvg');
+  const leg = document.getElementById('donutLegend');
+  const entries = Object.entries(byCategory).sort((a,b)=>b[1]-a[1]);
+
+  if (!entries.length) {
+    svg.innerHTML = `<circle cx="55" cy="55" r="44" fill="none" stroke="#1e2e20" stroke-width="16"/>
+      <text x="55" y="55" text-anchor="middle" dominant-baseline="middle" fill="#5a7a60" font-size="9" font-family="JetBrains Mono">sin datos</text>`;
+    leg.innerHTML = `<div style="color:var(--muted);font-size:0.75rem">Agrega gastos para ver</div>`;
+  } else {
+    const r=44, cx=55, cy=55, circ=2*Math.PI*r;
+    let off=0, circles='';
+    entries.forEach(([cat,val],i) => {
+      const pct=val/expense, dash=pct*circ, gap=circ-dash, rot=(off/circ*360)-90;
+      circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${COLORS[i%COLORS.length]}" stroke-width="16"
+        stroke-dasharray="${dash} ${gap}" stroke-dashoffset="0" transform="rotate(${rot},${cx},${cy})"/>`;
+      off += dash;
+    });
+    svg.innerHTML = circles +
+      `<text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#e8f5e9" font-size="12" font-family="JetBrains Mono" font-weight="600">${(entries[0][1]/expense*100).toFixed(0)}%</text>
+       <text x="${cx}" y="${cy+8}" text-anchor="middle" fill="#5a7a60" font-size="8" font-family="Sora">${entries[0][0]}</text>`;
+    leg.innerHTML = entries.slice(0,5).map(([cat,val],i) =>
+      `<div class="legend-item"><div class="legend-dot" style="background:${COLORS[i%COLORS.length]}"></div>
+       <div class="legend-name">${cat}</div><div class="legend-amt">${fmt(val)}</div></div>`).join('');
+  }
+
+  // Tips
+  const { balance, topCat: tc } = getStats();
+  const tips = [];
+  if (income > 0) {
+    const pct = balance/income*100;
+    if (balance < 0) tips.push({i:'🚨', t:`Gastas <strong>${fmt(Math.abs(balance))}</strong> más de lo que ganas. Urgente reducir gastos.`});
+    else if (pct >= 20) tips.push({i:'🏆', t:`¡Excelente! Ahorras el <strong>${pct.toFixed(1)}%</strong> de tus ingresos. Sigue así.`});
+    else tips.push({i:'🎯', t:`Ahorras el <strong>${pct.toFixed(1)}%</strong>. La meta ideal es el 20% — faltan <strong>${fmt(income*0.2-balance)}</strong>.`});
+  }
+  if (tc.length) {
+    const topPct = (tc[0][1]/income*100).toFixed(0);
+    if (income > 0 && topPct > 25) tips.push({i:'⚠️', t:`<strong>${tc[0][0]}</strong> consume el ${topPct}% de tus ingresos. Considera reducirlo.`});
+    tips.push({i:'💡', t:`Reducir <strong>${tc[0][0]}</strong> un 20% te ahorraría <strong>${fmt(tc[0][1]*0.2)}</strong> este mes.`});
+  }
+  tips.push({i:'📅', t:'Registra todos tus movimientos diariamente para un análisis más preciso.'});
+
+  document.getElementById('tipsCard').innerHTML = `
+    <div class="chart-title">💡 Recomendaciones</div>
+    ${tips.map(t => `<div class="tip-item"><div class="tip-icon">${t.i}</div><div class="tip-text">${t.t}</div></div>`).join('')}`;
+}
+
+// ── CHAT ──
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 90) + 'px';
+}
+
+function sendChip(el) {
+  document.getElementById('chatInput').value = el.textContent;
+  sendMessage();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addMsg(text, 'user');
+  input.value = ''; input.style.height = 'auto';
+  const tid = showTyping();
+  try {
+    const reply = await askClaude(text);
+    removeTyping(tid);
+    addMsg(reply, 'bot');
+  } catch(e) {
+    removeTyping(tid);
+    addMsg('⚠️ Error al conectar. Verifica tu conexión.', 'bot');
+  }
+}
+
+function addMsg(text, role) {
+  const el = document.createElement('div');
+  el.className = `msg ${role}`;
+  const t = new Date().toLocaleTimeString('es-PE', {hour:'2-digit', minute:'2-digit'});
+  el.innerHTML = `
+    <div class="msg-bubble">${text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>
+    <div class="msg-time">${role==='bot'?'FinanzasBot · ':''}${t}${role==='user'?' ✓✓':''}</div>`;
+  const msgs = document.getElementById('chatMessages');
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const id = 'ty' + Date.now();
+  const el = document.createElement('div');
+  el.className = 'msg bot'; el.id = id;
+  el.innerHTML = `<div class="msg-bubble"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  const msgs = document.getElementById('chatMessages');
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+  return id;
+}
+
+function removeTyping(id) { const el = document.getElementById(id); if(el) el.remove(); }
+
+async function askClaude(q) {
+  const { income, expense, balance, topCat } = getStats();
+  const ctx = `
+FINANZAS DEL USUARIO (${new Date().toLocaleDateString('es-PE',{month:'long',year:'numeric'})}):
+- Ingresos: ${fmt(income)} | Gastos: ${fmt(expense)} | Balance: ${fmt(balance)}
+- Tasa ahorro: ${income>0?((balance/income)*100).toFixed(1):0}%
+- Gastos por categoría: ${JSON.stringify(Object.fromEntries(topCat.map(([k,v])=>[k,fmt(v)])))}
+- Transacciones recientes: ${JSON.stringify(transactions.slice(0,5).map(t=>({tipo:t.type==='income'?'ingreso':'gasto',desc:t.desc,monto:'S/'+t.amount,cat:t.cat})))}
+  `.trim();
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: `Eres FinanzasBot, asistente financiero personal. Hablas en español peruano, eres conciso y práctico. Das consejos basados en los datos reales del usuario. Usa emojis con moderación. Los montos están en soles peruanos (S/).\n\n${ctx}`,
+      messages: [{role:'user', content: q}]
+    })
+  });
+  if (!res.ok) throw new Error('API error');
+  const data = await res.json();
+  return data.content[0]?.text || 'No pude generar respuesta.';
+}
+
+// ── UTILS ──
+function fmt(n) {
+  return 'S/ ' + Math.abs(n).toLocaleString('es-PE', {minimumFractionDigits:0, maximumFractionDigits:0});
+}
+</script>
+</body>
+</html>
